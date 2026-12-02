@@ -236,6 +236,7 @@
     display: flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid transparent;
   }
   .sheet .row .pri { background: var(--accent); color: var(--accent-ink); }
+  .sheet .row .pri.danger { background: var(--err); color: #fff; }
   .sheet .row .sec { background: var(--surface); color: var(--text); border-color: var(--border); }
 
   /* ---------- Thông báo, chờ xử lý ---------- */
@@ -383,6 +384,17 @@
     <div class="row">
       <button type="button" class="sec" id="dlBtn"><svg class="i"><use href="#i-save"/></svg>Lưu về máy</button>
       <button type="button" class="pri" id="shareBtn"><svg class="i"><use href="#i-share"/></svg>Chia sẻ</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet-bg" id="askBg" hidden>
+  <div class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="askText">
+    <div class="grab"></div>
+    <h3 id="askText"></h3>
+    <div class="row">
+      <button type="button" class="sec" id="askNo">Thôi</button>
+      <button type="button" class="pri danger" id="askYes">Xóa</button>
     </div>
   </div>
 </div>
@@ -887,6 +899,18 @@ const S = {
 };
 try { S.lastFilter = localStorage.getItem('scan-filter') || 'enhance'; } catch {}
 
+// Hộp xác nhận ngay trong trang (confirm() bị chặn trong một số khung nhúng).
+function ask(text, yes = 'Xóa') {
+  return new Promise(res => {
+    $('#askText').textContent = text; $('#askYes').textContent = yes;
+    $('#askBg').hidden = false;
+    const done = v => { $('#askBg').hidden = true; $('#askYes').onclick = $('#askNo').onclick = $('#askBg').onclick = null; res(v); };
+    $('#askYes').onclick = () => done(true);
+    $('#askNo').onclick = () => done(false);
+    $('#askBg').onclick = e => { if (e.target === e.currentTarget) done(false); };
+  });
+}
+
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
 function busy(on, text) {
@@ -931,7 +955,7 @@ function render() {
 async function pageAction(i, a) {
   const P = S.pages;
   if (a === 'del') {
-    if (!confirm(`Xóa trang ${i + 1}?`)) return;
+    if (!await ask(`Xóa trang ${i + 1}?`)) return;
     const [pg] = P.splice(i, 1);
     if (pg.thumbUrl) URL.revokeObjectURL(pg.thumbUrl);
     store.del(pg.id);
@@ -947,7 +971,7 @@ async function pageAction(i, a) {
 const rec = p => ({ id: p.id, order: p.order, src: p.src, quad: p.quad, rot: p.rot, filter: p.filter, out: p.out, outW: p.outW, outH: p.outH, thumb: p.thumb });
 
 $('#newBtn').onclick = async () => {
-  if (!confirm(`Xóa cả ${S.pages.length} trang để bắt đầu bộ tài liệu mới?`)) return;
+  if (!await ask(`Xóa cả ${S.pages.length} trang để bắt đầu bộ tài liệu mới?`, 'Xóa hết')) return;
   S.pages.forEach(p => p.thumbUrl && URL.revokeObjectURL(p.thumbUrl));
   S.pages = [];
   await store.clear();
@@ -1251,8 +1275,12 @@ async function buildFiles() {
   return S.pages.map((p, i) => new File([p.out], n > 1 ? `${name} (${i + 1}).jpg` : name + '.jpg', { type: 'image/jpeg' }));
 }
 
-const canShareFiles = files => !!(navigator.canShare && navigator.share && navigator.canShare({ files }));
-$('#shareBtn').hidden = !(navigator.canShare && navigator.share);
+// Khi chạy trong khung Artifact của claude.ai: tải file qua quyền "downloads", không có Web Share.
+const inFrame = !!(window.claude && window.claude.use);
+let saver = null;
+if (inFrame) window.claude.use('downloads').then(d => { saver = d; }).catch(() => {});
+const canShareFiles = files => !inFrame && !!(navigator.canShare && navigator.share && navigator.canShare({ files }));
+$('#shareBtn').hidden = inFrame || !(navigator.canShare && navigator.share);
 
 $('#shareBtn').onclick = async () => {
   busy(true, 'Đang tạo file…'); await nextFrame();
@@ -1264,7 +1292,7 @@ $('#shareBtn').onclick = async () => {
     await navigator.share({ files, title: files[0].name });
     backView();
   } catch (err) {
-    if (err.name !== 'AbortError') { console.error(err); toast('Không chia sẻ được, thử “Lưu về máy”'); }
+    if (err.name !== 'AbortError') { console.error(err); toast('Không chia sẻ được, đang lưu về máy'); download(files); }
   }
 };
 $('#dlBtn').onclick = async () => {
@@ -1274,6 +1302,16 @@ $('#dlBtn').onclick = async () => {
 };
 
 async function download(files) {
+  if (inFrame) {
+    if (!saver) { toast('Không lưu được file ở đây. Hãy mở trang trong trình duyệt.'); return; }
+    let ok = 0;
+    for (const f of files) {
+      try { await saver.save({ filename: f.name, data: f }); ok++; }
+      catch (err) { if (err && err.code === 'declined') break; console.error(err); toast('Không lưu được file: ' + (err && err.code || 'lỗi')); return; }
+    }
+    if (ok) toast(ok > 1 ? `Đã lưu ${ok} ảnh` : `Đã lưu “${files[0].name}”`);
+    return;
+  }
   for (const f of files) {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(f); a.download = f.name;
