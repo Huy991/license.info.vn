@@ -305,8 +305,8 @@
   </main>
 
   <nav class="dock">
-    <button class="dock-btn" id="pickBtn" type="button"><svg class="i"><use href="#i-img"/></svg>Ảnh có sẵn</button>
-    <button class="shutter" id="camBtn" type="button" aria-label="Chụp trang mới"><svg class="i"><use href="#i-cam"/></svg></button>
+    <label class="dock-btn" id="pickBtn" for="pickInput" role="button" tabindex="0"><svg class="i"><use href="#i-img"/></svg>Ảnh có sẵn</label>
+    <label class="shutter" id="camBtn" for="camInput" role="button" tabindex="0" aria-label="Chụp trang mới"><svg class="i"><use href="#i-cam"/></svg></label>
     <button class="dock-btn right go" id="exportBtn" type="button" disabled><svg class="i"><use href="#i-pdf"/></svg>Xuất file</button>
   </nav>
 
@@ -979,8 +979,10 @@ $('#newBtn').onclick = async () => {
 };
 
 /* ---------- Nhập ảnh ---------- */
-$('#camBtn').onclick = () => $('#camInput').click();
-$('#pickBtn').onclick = () => $('#pickInput').click();
+// Nút là <label for> nên chạm vào là mở thẳng camera/thư viện, kể cả trong khung nhúng.
+for (const id of ['#camBtn', '#pickBtn']) $(id).onkeydown = e => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $(id).click(); }
+};
 
 $('#camInput').onchange = async e => {
   const f = e.target.files[0]; e.target.value = '';
