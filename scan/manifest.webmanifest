@@ -1,0 +1,16 @@
+{
+  "name": "ScanApp – Quét tài liệu",
+  "short_name": "ScanApp",
+  "description": "Chụp giấy tờ bằng điện thoại, tự cắt góc, làm thẳng, làm trắng nền và xuất PDF.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0e6b5b",
+  "theme_color": "#0e6b5b",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
