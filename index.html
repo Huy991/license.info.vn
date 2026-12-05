@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>license.info.vn – Phần mềm văn phòng cho Windows</title>
-<meta name="description" content="Bộ phần mềm tiếng Việt cho Windows: kiểm tra hóa đơn điện tử, xem hóa đơn XML, công cụ PDF và quét tài liệu tự động.">
+<meta name="description" content="Bộ phần mềm tiếng Việt cho Windows: kiểm tra hóa đơn điện tử, xem hóa đơn XML, công cụ PDF, quét tài liệu tự động và trò chơi tập gõ phím 10 ngón cho bé.">
 <link rel="icon" href="assets/InvoiceCheck.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -200,6 +200,16 @@
   .req { font-size: 13.5px; color: var(--muted); border-top: 1px dashed var(--border); padding-top: 14px; margin-top: auto; }
   .dl { display: flex; flex-wrap: wrap; gap: 10px; }
 
+  /* For kids: product card + screenshot */
+  .kid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 20px; align-items: start; }
+  @media (max-width: 860px) { .kid { grid-template-columns: 1fr; } }
+  .shot {
+    margin: 0; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden;
+  }
+  .shot img { width: 100%; height: auto; }
+  .shot figcaption { padding: 10px 14px; color: var(--muted); font-size: 13.5px; border-top: 1px solid var(--border); }
+
   /* Why */
   .why { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
   @media (max-width: 900px) { .why { grid-template-columns: repeat(2, 1fr); } }
@@ -249,6 +259,7 @@
     </a>
     <nav class="nav">
       <a href="#phan-mem">Phần mềm</a>
+      <a href="#cho-be">Cho bé</a>
       <a href="#uu-diem">Ưu điểm</a>
       <a href="#cai-dat">Cài đặt</a>
       <a href="#ung-ho">Ủng hộ</a>
@@ -404,6 +415,45 @@
             <a class="btn btn-primary" href="https://github.com/Huy991/license.info.vn/releases/latest/download/ScanApp.exe" download>Tải về <small>65 KB</small></a>
           </div>
         </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="cho-be">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Cho bé: tập gõ phím 10 ngón</h2>
+        <p>Trò chơi tiếng Việt cho bé dưới 10 tuổi, vừa chơi vừa tập đặt đúng ngón tay trên bàn phím.</p>
+      </div>
+
+      <div class="kid">
+        <article class="card">
+          <div class="card-head">
+            <div class="card-icon"><img src="assets/BeVuiGoPhim.ico" alt=""></div>
+            <div>
+              <h3>Bé Vui Gõ Phím <span class="badge">Mới · 1.0.0</span></h3>
+              <p class="tag">Trò chơi tập gõ phím 10 ngón cho bé</p>
+            </div>
+          </div>
+          <ul>
+            <li>Giải cứu bạn thú: bóng bay kéo các bạn thú lên trời, bé gõ đúng chữ trên tấm biển để bóng nổ, bạn thú bung dù đáp xuống và chạy về nhà.</li>
+            <li>4 cách chơi: phiêu lưu qua từng màn, không ngừng, thử thách 60 giây, thư giãn không bị thua; 3 tốc độ chậm, vừa, nhanh.</li>
+            <li>Chọn chữ cái, từng hàng phím, chữ hoa, số, từ tiếng Việt (không dấu) hoặc tiếng Anh, dài 2, 4, 6 hoặc 8 chữ.</li>
+            <li>Học gõ 10 ngón: 23 bài theo từng hàng phím, bàn phím tô màu theo ngón và hình bàn tay chỉ ngón cần dùng.</li>
+            <li>Âm thanh vui tai, nhạc nền, chấm sao từng bài; tiến độ và kỷ lục được lưu trên máy.</li>
+          </ul>
+          <p class="req">Windows 10/11 64-bit · Microsoft Edge WebView2 (có sẵn trên Windows 11)</p>
+          <div class="dl">
+            <a class="btn btn-primary" href="https://github.com/Huy991/license.info.vn/releases/download/BeVuiGoPhim-1.0.0/BeVuiGoPhim-Setup.exe" download>Bộ cài <small>43,2 MB</small></a>
+            <a class="btn btn-ghost" href="https://github.com/Huy991/license.info.vn/releases/download/BeVuiGoPhim-1.0.0/BeVuiGoPhim.zip" download>Bản ZIP <small>43,1 MB</small></a>
+          </div>
+        </article>
+
+        <figure class="shot">
+          <img src="assets/BeVuiGoPhim.jpg" width="1440" height="855" loading="lazy"
+               alt="Màn chơi Giải cứu bạn thú: các bạn thú treo dưới chùm bóng bay cầm tấm biển có chữ, phía dưới là bàn phím màu và hai bàn tay chỉ ngón cần gõ">
+          <figcaption>Màn chơi "Giải cứu bạn thú": ngón cần gõ sáng lên trên bàn phím và trên hình bàn tay.</figcaption>
+        </figure>
       </div>
     </div>
   </section>
